@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Processi trading — percorso in 14 punti</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9edf4;
+        --surface: #ffffff;
+        --surface2: #f2f5fa;
+        --text: #101a2c;
+        --dim: #4d5c74;
+        --border: #c9d3e2;
+        --accent: #1d4ed8;
+        --on-accent: #ffffff;
+        --good: #0a7d4f;
+        --bad: #c22e28;
+        --warn: #9a6506;
+        --radius: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --surface: #131c2e;
+          --surface2: #1a2438;
+          --text: #e8edf5;
+          --dim: #a3b1c6;
+          --border: #2c3a56;
+          --accent: #5b8cff;
+          --on-accent: #ffffff;
+          --good: #3ecf8e;
+          --bad: #f0554d;
+          --warn: #f5b544;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; min-height: 2.75rem; }
+      button:disabled { cursor: default; }
+      .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+      main { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+      h1 { font-size: 1.35rem; line-height: 1.25; margin: 0; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .chip {
+        font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+        padding: 5px 9px; border-radius: 999px; border: 1.5px solid var(--bad); color: var(--bad);
+        background: var(--surface);
+      }
+      .chip.neutral { border-color: var(--border); color: var(--dim); }
+      .intro { color: var(--dim); font-size: 0.92rem; line-height: 1.55; margin: 10px 0 0; }
+      .progress-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; }
+      .progress-row h2 { font-size: 1.05rem; margin: 0; }
+      .progress-count { font-weight: 800; }
+      .bar { height: 8px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; margin-top: 8px; }
+      .bar > div { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+      @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+      .stepper { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+      .stepper button {
+        min-height: 2.25rem; padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+        border: 1.5px solid var(--border); background: var(--surface); color: var(--dim); white-space: nowrap;
+      }
+      .stepper button.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+      .stepper button:disabled { opacity: 0.42; }
+      .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+      .meta-row p { margin: 0; color: var(--dim); font-size: 0.88rem; }
+      .link-btn { background: none; border: none; color: var(--accent); font-weight: 700; padding: 8px 4px; min-height: 2.25rem; }
+      h3.point-title { font-size: 1.3rem; line-height: 1.3; margin: 14px 0 0; }
+      .diagram-btn { display: block; width: 100%; padding: 0; border: none; background: none; margin-top: 12px; text-align: left; }
+      .diagram-btn svg, .popup-diagram svg {
+        display: block; width: 100%; height: auto; border-radius: var(--radius);
+        border: 1px solid var(--border); background: var(--surface2);
+      }
+      .caption { color: var(--dim); font-size: 0.78rem; line-height: 1.5; margin: 6px 0 0; }
+      .guide-btn {
+        margin-top: 12px; width: 100%; min-height: 3rem; border-radius: var(--radius);
+        border: 2px solid var(--accent); background: var(--surface); color: var(--accent);
+        font-weight: 800; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px;
+      }
+      .guide-btn .q {
+        flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+        display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+      }
+      .guide-hint { color: var(--dim); font-size: 0.8rem; line-height: 1.5; margin: 6px 0 0; }
+      .dichiarazione { font-size: 1.05rem; font-weight: 650; line-height: 1.6; margin: 18px 0 0; }
+      h4.section { font-size: 0.95rem; margin: 22px 0 0; }
+      .basi { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+      .basi li { display: flex; gap: 8px; font-size: 0.92rem; line-height: 1.55; }
+      .basi .arr { color: var(--accent); flex: none; }
+      .note-text { color: var(--dim); font-size: 0.82rem; line-height: 1.55; margin: 6px 0 0; }
+      .dato-card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 12px; margin-top: 8px; }
+      .dato-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+      .dato-head strong { font-size: 0.92rem; }
+      .tipo { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
+      .dato-card p { margin: 4px 0 0; color: var(--dim); font-size: 0.9rem; line-height: 1.55; }
+      .callout { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 0.92rem; line-height: 1.6; margin: 14px 0 0; }
+      .callout.dim { color: var(--dim); }
+      .callout strong { color: var(--text); }
+      .confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .confirm-grid button {
+        min-height: 3rem; border-radius: var(--radius); border: 1.5px solid var(--border);
+        background: var(--surface); color: var(--text); font-weight: 800; font-size: 1rem; padding: 8px;
+      }
+      .confirm-grid button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+      label.field { display: block; font-size: 0.92rem; font-weight: 700; margin-top: 22px; }
+      label.field span { font-weight: 400; color: var(--dim); }
+      textarea {
+        width: 100%; margin-top: 6px; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); padding: 12px; font: inherit; font-size: 1rem; line-height: 1.5; resize: vertical;
+      }
+      .req { color: var(--bad); }
+      .warn-text { color: var(--warn); font-size: 0.9rem; margin: 6px 0 0; font-weight: 650; }
+      .votes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+      .votes button {
+        min-height: 3rem; border-radius: var(--radius); border: 1.5px solid var(--border);
+        background: var(--surface); font-weight: 800; font-size: 1.05rem; padding: 8px 0;
+      }
+      .votes button:disabled { opacity: 0.4; }
+      .nav-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+      .nav-row button {
+        min-height: 2.75rem; padding: 8px 16px; border-radius: var(--radius);
+        border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700;
+      }
+      .nav-row button:disabled { opacity: 0.4; }
+      .primary {
+        width: 100%; min-height: 3rem; border: none; border-radius: var(--radius);
+        background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 1rem; padding: 12px; margin-top: 14px;
+      }
+      .secondary {
+        width: 100%; min-height: 3rem; border-radius: var(--radius); border: 1.5px solid var(--border);
+        background: var(--surface); color: var(--text); font-weight: 700; padding: 12px; margin-top: 8px;
+      }
+      .summary-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+      .summary-item {
+        text-align: left; width: 100%; border: 1px solid var(--border); background: var(--surface);
+        border-radius: var(--radius); padding: 12px; color: var(--text);
+      }
+      .summary-item:disabled { opacity: 0.5; }
+      .summary-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .summary-head strong { font-size: 0.95rem; line-height: 1.4; }
+      .summary-vote { font-weight: 800; flex: none; }
+      .summary-sub { display: block; color: var(--dim); font-size: 0.8rem; margin-top: 3px; }
+      .summary-note { display: block; color: var(--dim); font-size: 0.9rem; line-height: 1.5; margin-top: 5px; }
+      .copy-box { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.82rem; }
+      .copied { color: var(--good); font-weight: 750; font-size: 0.9rem; margin: 8px 0 0; min-height: 1.2em; }
+      /* Popup guida */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.62);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .sheet {
+        width: 100%; max-width: 680px; max-height: 92dvh; display: flex; flex-direction: column;
+        background: var(--bg); border-radius: 16px 16px 0 0; overflow: hidden;
+      }
+      @media (min-width: 640px) {
+        .overlay { align-items: center; padding: 16px; }
+        .sheet { border-radius: 16px; }
+      }
+      .sheet-head {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+        background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px;
+      }
+      .sheet-head .kicker { color: var(--accent); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin: 0; }
+      .sheet-head h3 { margin: 3px 0 0; font-size: 1.12rem; line-height: 1.35; }
+      .close-btn {
+        flex: none; width: 40px; height: 40px; min-height: 40px; border-radius: 50%;
+        border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 1.05rem; font-weight: 800;
+      }
+      .sheet-body { overflow-y: auto; padding: 14px 16px 18px; }
+      .sheet-body h4 { font-size: 0.95rem; margin: 20px 0 0; }
+      .sheet-body h4:first-of-type { margin-top: 16px; }
+      .sheet-body p { color: var(--dim); font-size: 0.93rem; line-height: 1.65; margin: 6px 0 0; }
+      .sheet-body p.strong { color: var(--text); font-weight: 650; font-size: 1rem; }
+      .sheet-body ol { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+      .sheet-body ol li { display: flex; gap: 8px; color: var(--dim); font-size: 0.93rem; line-height: 1.6; }
+      .sheet-body ol .n { color: var(--accent); font-weight: 800; flex: none; }
+      .esempio { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+      .sheet-foot {
+        background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .sheet-foot .primary { margin-top: 0; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Percorso per creare un trade, punto per punto</h1>
+      <div class="chips">
+        <span class="chip">Metodo NON VALIDATA</span>
+        <span class="chip neutral">Nessun ordine reale · solo valutazione</span>
+        <span class="chip neutral">IPE non definito · fuori dal punteggio</span>
+      </div>
+      <p class="intro">
+        Quattordici punti in ordine obbligatorio, uno alla volta: dal contesto
+        macro fino a entry, stop e target. Per ogni punto trovi lo schema del
+        movimento, la dichiarazione «per me è così perché…», i dati e le soglie
+        usati, e la guida completa col pulsante «Che cazzo vuole questo?».
+        Dai un voto da 1 a 10 e, se vuoi, scrivi cosa vedi di diverso: alla
+        fine ottieni il riepilogo completo da copiare. I voti restano in questa
+        pagina finché è aperta, quindi copia il riepilogo prima di chiuderla.
+      </p>
+
+      <div class="progress-row">
+        <h2>Avanzamento</h2>
+        <p class="mono progress-count" id="progress-count">0/14</p>
+      </div>
+      <div class="bar" role="progressbar" id="progress-bar" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" aria-label="Punti votati">
+        <div id="progress-fill" style="width:0%"></div>
+      </div>
+      <ol class="stepper" id="stepper" aria-label="Ordine del percorso"></ol>
+
+      <section id="point-view"></section>
+      <section id="summary-view" hidden></section>
+    </main>
+
+    <div id="popup-root"></div>
+
+    <script>
+const PROCESSI = [
+  {
+    id: "contesto-macro",
+    breve: "Contesto",
+    titolo: "1 · Trendline, contesto macro e movimento del mercato",
+    dichiarazione:
+      "Per me è così: prima di tutto leggo il movimento grande. Traccio la trendline sui timeframe alti, dico in che fase siamo (salita, discesa, laterale) e perché il mercato si sta muovendo in quella direzione. Senza questo, ogni zona sotto è cieca.",
+    basi: [
+      "Trendline ancorata a swing evidenti Weekly/Daily, non a wick isolate.",
+      "Fase dichiarata: trend, range o transizione, con i motivi (struttura, displacement, dove siamo nel range grande).",
+      "Intento letto dal movimento: chi sta spingendo e chi sta assorbendo, dal passato a ora.",
+      "La direzione del trade deve nascere da qui: contro il contesto macro non opero.",
+    ],
+    smentita:
+      "Se la trendline si rompe con chiusure e displacement, il contesto è cambiato: ridichiaro la fase prima di cercare zone.",
+    evidenza:
+      "Il contesto è il punto più delicato: una lettura sbagliata qui ribalta tutto il percorso. Per questo parti tu: confermi Sì/No e voti. Metodo NON VALIDATA.",
+    punti: "10,150 55,118 90,132 130,92 165,108 205,66 240,82 280,44 312,30",
+    etichette: [
+      { x: 30, y: 168, testo: "trendline HTF" },
+      { x: 314, y: 24, testo: "movimento macro", anchor: "end" },
+    ],
+  },
+  {
+    id: "htf-daily",
+    breve: "HTF/Daily",
+    titolo: "2 · Timeframe alti: Weekly, Daily, H4",
+    dichiarazione:
+      "Per me è così: scendo dal contesto macro al Daily e all'H4 per allineare la direzione. Daily dice dove siamo, H4 dice dove cercare la zona, H1/M15 servono solo per il timing.",
+    basi: [
+      "Allineamento obbligatorio: contesto Daily/H4 coerente con la direzione dell'operazione.",
+      "Sul Daily segno range, bordi e zone vecchie ancora rispettate.",
+      "H4 è il timeframe della decisione: la zona candidata nasce qui.",
+      "Se Daily e H4 litigano, il setup è debole: lo dichiaro, non lo forzo.",
+    ],
+    smentita:
+      "Se il Daily è contro la direzione H4, non chiamo il setup allineato: o aspetto o scarto.",
+    evidenza:
+      "Regola d'obbligo del metodo, sempre attiva prima di ogni conferma facoltativa.",
+    punti: "10,130 60,96 105,116 150,72 195,92 240,54 312,40",
+    zona: { x: 8, y: 28, w: 304, h: 34, label: "range Daily" },
+    etichette: [
+      { x: 120, y: 140, testo: "H4 cerca la zona" },
+      { x: 246, y: 84, testo: "direzione allineata" },
+    ],
+  },
+  {
+    id: "fibonacci",
+    breve: "Fibonacci",
+    titolo: "3 · Premium / discount con Fibonacci 50 e 75",
+    dichiarazione:
+      "Per me è così: ancoro Fibonacci al dealing range dei timeframe alti. Il 50% è l'equilibrio, sopra è premium (cerco short), sotto è discount (cerco long); il 75% (e 62/90) dice quanto la zona è estrema.",
+    basi: [
+      "Ancoraggio dichiarato prima: swing alto e basso del range Weekly/Daily/H4.",
+      "50% = equilibrio: regola d'obbligo, long solo sotto, short solo sopra.",
+      "75% = zona profonda: più è estremo, più la zona è «a sconto» o «a premio».",
+      "Fibonacci non crea la zona: la qualifica. La zona deve già avere senso strutturale.",
+    ],
+    smentita:
+      "Non uso Fibonacci se l'ancoraggio è scelto a posteriori per far tornare i livelli.",
+    evidenza:
+      "La fascia profonda è una qualifica di prezzo secondo la checklist, non una garanzia: l'ancoraggio dichiarato (Weekly/Daily/H4) decide la lettura ed è da verificare punto per punto.",
+    punti: "10,140 60,60 110,96 150,74 190,104 230,84 270,112 312,96",
+    etichette: [],
+    fib: true,
+  },
+  {
+    id: "liquidita",
+    breve: "Liquidità",
+    titolo: "4 · Zona di liquidità",
+    dichiarazione:
+      "Per me è così: massimi o minimi uguali e ripetuti sono una zona di liquidità, perché lì stanno gli stop. Il mercato spesso li va a prendere prima di girare davvero.",
+    basi: [
+      "Bordi piatti ripetuti: equal high / equal low visibili a occhio nudo.",
+      "È il livello ovvio: stop di chi è dentro, breakout di chi è fuori.",
+      "La presa è una wick oltre il bordo con rientro rapido, non accettazione oltre.",
+      "Conta di più se coincide con numero tondo/mezzo o bordo di range Daily/H4.",
+    ],
+    smentita:
+      "Non la chiamo liquidità presa se il prezzo chiude oltre e ci resta: quella è rottura vera, non caccia.",
+    evidenza:
+      "Conferma facoltativa nel metodo, mai obbligatoria da sola e mai sufficiente a giustificare un'operazione.",
+    punti: "10,110 50,70 80,96 110,68 140,94 170,69 200,92 225,52 245,88 280,120 310,132",
+    zona: { x: 40, y: 60, w: 180, h: 14, label: "equal high" },
+    etichette: [
+      { x: 228, y: 44, testo: "caccia" },
+      { x: 262, y: 140, testo: "rientro" },
+    ],
+  },
+  {
+    id: "accumulo-distribuzione",
+    breve: "Accum./Distr.",
+    titolo: "5 · Accumulo o distribuzione",
+    dichiarazione:
+      "Per me è così: dopo una discesa, un range laterale che assorbe le vendite è accumulo; dopo una salita, un range in alto che assorbe gli acquisti è distribuzione. Decide il posizionamento dal passato, non il nome isolato.",
+    basi: [
+      "Accumulo: selling climax, rimbalzo automatico, secondary test, spinte in basso sempre più deboli.",
+      "Distribuzione: buying climax, reazione automatica, secondary test, spinte in alto sempre più deboli.",
+      "Compressione dentro il range: il mercato respira e carica l'intento.",
+      "La conferma arriva solo con l'uscita: markup dall'accumulo, markdown dalla distribuzione.",
+    ],
+    smentita:
+      "Non li distinguo da una semplice pausa finché il bordo non cede o non tiene con spring/UTAD e cambio di dominanza.",
+    evidenza:
+      "Limite dichiarato: dai soli OHLC non distinguo ancora accumulo vero, distribuzione e ri-accumulo in modo affidabile. È ciò che questa valutazione punto per punto deve chiarire.",
+    punti: "10,30 45,70 70,118 90,92 115,124 140,98 165,126 190,104 215,118 240,96 265,110 295,66 312,48",
+    zona: { x: 62, y: 86, w: 210, h: 48, label: "accumulo (speculare: distribuzione)" },
+    etichette: [
+      { x: 70, y: 150, testo: "climax" },
+      { x: 165, y: 150, testo: "test" },
+      { x: 284, y: 58, testo: "uscita" },
+    ],
+  },
+  {
+    id: "spring-utad",
+    breve: "Spring/UTAD",
+    titolo: "6 · Spring / UTAD, test e secondary test",
+    dichiarazione:
+      "Per me è così: lo spring buca il bordo basso dell'accumulo, prende la liquidità sotto e rientra; l'UTAD fa lo stesso sopra la distribuzione. Il test successivo, più debole, conferma che la caccia è finita.",
+    basi: [
+      "Buco oltre il bordo con wick, chiusura di nuovo dentro il range.",
+      "È una caccia a chi è entrato nel momento sbagliato o a chi insegue la rottura.",
+      "Test/secondary test torna verso il bordo ma si ferma prima o con meno forza.",
+      "Orario di liquidità (Londra 09:00–09:30, New York 14:30–16:30) alza la priorità di lettura, non è un gate.",
+      "Dopo serve markup/markdown o cambio di dominanza: spring da solo non basta.",
+    ],
+    smentita:
+      "Non lo chiamo spring/UTAD se le chiusure restano oltre il bordo: è rottura e continuazione.",
+    evidenza:
+      "Finestre orarie spring misurate come conferma prioritaria facoltativa; fuori finestra è neutro, mai scarto né malus.",
+    punti: "10,70 55,96 95,84 130,100 160,88 185,138 205,96 235,112 260,90 290,64 312,50",
+    zona: { x: 8, y: 78, w: 250, h: 30, label: "range" },
+    etichette: [
+      { x: 166, y: 158, testo: "spring" },
+      { x: 232, y: 128, testo: "test" },
+      { x: 262, y: 82, testo: "UTAD = speculare sopra" },
+    ],
+  },
+  {
+    id: "dominanza",
+    breve: "Dominanza",
+    titolo: "7 · Cambio di dominanza (7a incipit, 7b indebolimento, 7c cambio)",
+    dichiarazione:
+      "Per me è così: dopo lower low, un higher low dice che la dominanza ribassista si indebolisce; l'higher high successivo conferma il cambio. Speculare al ribasso.",
+    basi: [
+      "Sequenza prima coerente: lower high e lower low ripetuti (o il contrario).",
+      "Primo segnale: minimo più alto del precedente, spinta che perde forza.",
+      "Conferma: rottura dell'ultimo massimo di struttura con chiusura sopra.",
+      "La dominanza si legge dal movimento e dall'intento, non da un singolo rimbalzo.",
+    ],
+    smentita:
+      "Non parlo di cambio di dominanza senza higher low e senza rottura del massimo di struttura.",
+    evidenza:
+      "Conferma facoltativa: rafforza la lettura solo insieme a contesto, zona e backup coerenti; da sola non dimostra un vantaggio.",
+    punti: "10,50 45,96 75,72 110,122 140,98 172,112 205,74 235,90 268,52 295,66 312,40",
+    etichette: [
+      { x: 92, y: 142, testo: "lower low" },
+      { x: 152, y: 132, testo: "higher low" },
+      { x: 246, y: 44, testo: "higher high" },
+    ],
+  },
+  {
+    id: "markup-angolazione",
+    breve: "Markup/angolo",
+    titolo: "8 · Markup / markdown e angolazione (impulsività)",
+    dichiarazione:
+      "Per me è così: il markup è l'uscita impulsiva dall'accumulo che rompe la struttura; l'angolazione la misuro dalla wick di inizio alla wick di fine, normalizzata in ATR per barra. I gradi a schermo dipendono dallo zoom, la pendenza no.",
+    basi: [
+      "Displacement con chiusure oltre il bordo, non solo wick; pullback che tengono.",
+      "Slope = spostamento in ATR diviso barre: confrontabile tra pair e timeframe.",
+      "Slope oltre 1 ATR/barra è estremo: possibile manipolazione o climax, decide il contesto.",
+      "Markup/markdown sono fasi della sequenza, non segnali d'entrata da soli.",
+    ],
+    smentita:
+      "Non chiamo «manipolazione» un impulso solo perché è ripido: senza spring/test e contesto resta un'inferenza.",
+    evidenza:
+      "La pendenza si esprime in ATR/barra per confrontarla tra pair e timeframe: è una misura descrittiva, non un filtro con vantaggio dimostrato.",
+    punti: "10,150 70,146 120,140 155,60 185,66 225,96 270,104 312,110",
+    zona: { x: 8, y: 134, w: 118, h: 24, label: "base" },
+    etichette: [
+      { x: 122, y: 128, testo: "wick inizio" },
+      { x: 160, y: 50, testo: "wick fine" },
+      { x: 230, y: 88, testo: "markup" },
+    ],
+  },
+  {
+    id: "rallentamento-mtf",
+    breve: "Rallentamento",
+    titolo: "9 · Rallentamento H1 / M15",
+    dichiarazione:
+      "Per me è così: se in H4 c'è markup ma scendendo in H1 e M15 le candele si accalcano e si alternano rosse e verdi, la spinta sta perdendo forza. Il prossimo allungo tende a essere più piccolo: stallo o markdown.",
+    basi: [
+      "Efficienza direzionale che cala: tanto movimento, poco spostamento netto.",
+      "Alternanza di candele e overlap crescente sui timeframe bassi.",
+      "Decay completo H4→H1→M15 = esaurimento più probabile, ma conta dove siamo nel range grande.",
+      "Serve tempo: il rallentamento in M15 non gira il mercato subito.",
+    ],
+    smentita:
+      "Non parlo di rallentamento se in M15 le candele restano direzionali con displacement.",
+    evidenza:
+      "Avviso di stanchezza da leggere col contesto: da solo non dimostra un'inversione né un vantaggio.",
+    punti: "10,148 55,104 95,72 130,56 160,50 185,54 208,49 230,55 252,51 275,56 312,53",
+    etichette: [
+      { x: 46, y: 126, testo: "H4 markup" },
+      { x: 162, y: 40, testo: "H1 accalca" },
+      { x: 256, y: 40, testo: "M15 alterna" },
+    ],
+  },
+  {
+    id: "creek-ice-backup",
+    breve: "Creek/Ice",
+    titolo: "10 · Jump the Creek / Break the Ice e backup (LPS)",
+    dichiarazione:
+      "Per me è così: dopo il primo markup che rallenta, il Jump Across the Creek supera il bordo alto dell'accumulo; il backup (LPS) è il pullback che tiene sopra il bordo prima del secondo markup. Speculare: Break Through the Ice.",
+    basi: [
+      "Primo markup esce dal range e rallenta sopra il bordo (il «creek»).",
+      "Salto oltre il bordo con displacement, non con una wick isolata.",
+      "Backup/LPS tiene sopra il bordo: ultimo punto di supporto prima della ripartenza.",
+      "Poi secondo markup e possibile ri-accumulo più in alto.",
+    ],
+    smentita:
+      "Non chiamo creek/ice una rottura qualsiasi senza accumulo/distribuzione prima e senza backup che tiene.",
+    evidenza:
+      "La sequenza completa va dichiarata fase per fase: è il pezzo che la tua lettura deve validare col voto.",
+    punti: "10,132 50,128 85,136 118,126 142,92 168,84 192,96 216,66 240,74 268,44 312,36",
+    zona: { x: 8, y: 118, w: 118, h: 26, label: "accumulo" },
+    etichette: [
+      { x: 136, y: 82, testo: "markup" },
+      { x: 190, y: 114, testo: "backup" },
+      { x: 246, y: 58, testo: "creek" },
+    ],
+  },
+  {
+    id: "zona-origine",
+    breve: "Zona origine",
+    titolo: "11 · Zona di origine",
+    dichiarazione:
+      "Per me è così: la zona di origine è il punto da cui è partito il movimento che ha rotto la struttura. È lì che il prezzo torna a ricaricarsi, non in una zona qualsiasi lungo la strada.",
+    basi: [
+      "Ultima base/compressione prima del displacement che rompe la struttura.",
+      "Tocchi contati: più volte è stata toccata, più è consumata.",
+      "Deve stare in discount (long) o premium (short) oltre il 50% del range.",
+      "Zona non invalidata: niente chiusure oltre che la cancellano.",
+    ],
+    smentita:
+      "Non la chiamo zona di origine se il movimento è partito da altrove o se è già stata attraversata con chiusure.",
+    evidenza:
+      "Regola d'obbligo del metodo: senza zona di origine non c'è operazione, qualunque conferma facoltativa ci sia.",
+    punti: "10,120 55,124 90,116 120,122 145,80 180,58 205,72 235,96 262,118 288,104 312,72",
+    zona: { x: 42, y: 108, w: 96, h: 24, label: "origine" },
+    etichette: [
+      { x: 162, y: 50, testo: "rottura struttura" },
+      { x: 240, y: 142, testo: "ritorno in zona" },
+    ],
+  },
+  {
+    id: "numero-tondo",
+    breve: "Tondo",
+    titolo: "12 · Numero tondo / mezzo",
+    dichiarazione:
+      "Per me è così: il numero tondo è una conferma, non una zona. Se la zona di origine coincide con un tondo o mezzo tondo, il livello è più guardato e più difeso.",
+    basi: [
+      "Tondo pieno più forte del mezzo, in base alla coppia.",
+      "Conta solo in confluenza con zona di origine e premium/discount corretti.",
+      "Se manca una conferma forte, il tondo può diventare compensazione richiesta, dichiarata prima.",
+      "Da solo non giustifica mai un'operazione.",
+    ],
+    smentita:
+      "Non uso il tondo come scusa per operare una zona debole o fuori discount/premium.",
+    evidenza:
+      "Conferma facoltativa in confluenza: rafforza una zona già valida, non crea un vantaggio da sola.",
+    punti: "10,60 55,96 95,78 135,112 170,100 205,118 240,104 275,86 312,58",
+    zona: { x: 8, y: 104, w: 304, h: 16, label: "numero tondo" },
+    etichette: [{ x: 146, y: 96, testo: "zona sul tondo" }],
+  },
+  {
+    id: "compressione",
+    breve: "Compressione",
+    titolo: "13 · Compressione / stabilizzazione",
+    dichiarazione:
+      "Per me è così: dopo il movimento il mercato si ferma, le candele si stringono e l'intento si carica. La compressione è pausa e ricarica: la direzione dell'uscita la decide il contesto alto.",
+    basi: [
+      "Range che si restringe: massimi più bassi e minimi più alti, o banda piatta stretta.",
+      "Arriva dopo una gamba direzionale: stabilizzazione, non inversione di per sé.",
+      "Liquidità + compressione insieme: accumulo/distribuzione in formazione.",
+      "Ultimo controllo prima del piano: se non è compresso né stabilizzato, aspetto.",
+    ],
+    smentita:
+      "Non la chiamo compressione se il range è largo e disordinato: quello è solo rumore laterale.",
+    evidenza:
+      "Conferma facoltativa nel metodo; non è un filtro autonomo né una previsione di direzione.",
+    punti: "10,40 50,86 85,66 115,98 145,82 172,94 198,86 224,92 248,88 275,58 312,34",
+    zona: { x: 108, y: 74, w: 148, h: 32, label: "compressione" },
+    etichette: [
+      { x: 28, y: 34, testo: "gamba" },
+      { x: 280, y: 52, testo: "uscita" },
+    ],
+  },
+  {
+    id: "entry-sl-tp",
+    breve: "Entry/SL/TP",
+    titolo: "14 · Entry pendente, SL, TP e proporzione",
+    dichiarazione:
+      "Per me è così: solo alla fine scrivo il piano. Pendente in zona di origine, stop oltre l'invalidazione, target con proporzione almeno 1:3 dopo i costi. Se la proporzione non c'è, il trade non esiste anche se tutto il resto è bello.",
+    basi: [
+      "Entry pendente (limit) in zona, mai inseguimento a mercato.",
+      "SL oltre la zona/invalidazione, con buffer per spread e wick.",
+      "TP al prossimo livello strutturale: RR almeno 1:3 calcolato includendo i costi.",
+      "Proporzione prima del desiderio: win rate basso regge solo se la vincita media copre le perdite.",
+      "Piano scritto prima: entry, stop, target, invalidazione. Poi si verifica in simulazione.",
+    ],
+    smentita:
+      "Se per far tornare l'1:3 devo spostare lo stop dentro la zona o il target oltre il livello, il piano è falso: scarto.",
+    evidenza:
+      "Il piano si verifica in simulazione con costi prudenti prima di qualsiasi altra cosa. Metodo NON VALIDATA: nessun ordine reale.",
+    punti: "10,64 55,98 95,80 135,112 168,104 205,86 245,64 285,44 312,34",
+    etichette: [],
+    livelli: true,
+  },
+];
+
+const DATI = {
+  "contesto-macro": [
+    { dato: "Swing HH/HL/LH/LL Weekly/Daily", soglia: "Pivot confermato solo alla chiusura della 2ª candela successiva: mai retrodatato, il ritardo è dichiarato", tipo: "osservato" },
+    { dato: "Fase: trend, range o transizione", soglia: "Sequenza swing coerente = trend; bordi ripetuti = range; rottura a chiusura = transizione", tipo: "regola" },
+    { dato: "Intento istituzionale / chi spinge", soglia: "Non osservabile da OHLC: è una lettura, va confermata dai punti successivi", tipo: "inferenza" },
+  ],
+  "htf-daily": [
+    { dato: "Direzione Daily vs H4", soglia: "Allineate = obbligatorio; contro = scarto o respiro dichiarato", tipo: "regola" },
+    { dato: "ATR14 H4", soglia: "Unità di misura di tutto: distanze e zone si esprimono in ATR, non in pip assoluti", tipo: "osservato" },
+    { dato: "Range Daily: bordi, ampiezza in ATR, età in barre", soglia: "Zona cercata solo dentro il range coerente con la direzione", tipo: "osservato" },
+  ],
+  fibonacci: [
+    { dato: "Posizione nel range (Fibonacci %)", soglia: "50% = equilibrio; long solo sotto, short solo sopra (obbligatorio)", tipo: "regola" },
+    { dato: "Profondità 62 / 75 / 90", soglia: "75 = zona profonda «ottimale» secondo checklist, non legge dimostrata", tipo: "regola" },
+    { dato: "Ancoraggio swing alto/basso", soglia: "Dichiarato prima (Weekly/Daily/H4); cambiarlo dopo invalida la lettura", tipo: "osservato" },
+  ],
+  liquidita: [
+    { dato: "Cluster di estremi uguali", soglia: "Almeno 2 estremi entro 0,15 ATR H4, oppure tondo/mezzo entro 0,10 ATR", tipo: "regola" },
+    { dato: "Tocchi del bordo", soglia: "2–3 tocchi ripetuti = liquidità evidente; oltre, bordo consumato", tipo: "osservato" },
+    { dato: "Stop concentrati oltre il bordo", soglia: "Probabili, non visibili: la liquidità è una mappa, non una prova di caccia", tipo: "inferenza" },
+  ],
+  "accumulo-distribuzione": [
+    { dato: "Impulso precedente + stabilizzazione", soglia: "Durata in barre H4/H1 e range in ATR registrati; una candela di pausa non basta", tipo: "osservato" },
+    { dato: "Compressione C", soglia: "C = media ATR14 ultime 6 H4 / ultime 18 H4; compresso se C < 1", tipo: "regola" },
+    { dato: "Accumulo/distribuzione «certi», intento", soglia: "Non osservabili: senza caccia, reclaim e dominanza scrivo solo «range/stabilizzazione»", tipo: "inferenza" },
+    { dato: "IPE", soglia: "Definizione primaria assente: campo separato sì/no/incerto, mai nel punteggio", tipo: "inferenza" },
+  ],
+  "spring-utad": [
+    { dato: "Penetrazione oltre il cluster", soglia: "Wick oltre il bordo, distanza in ATR registrata; chiusura di rientro nella stessa candela H1/H4 dichiarata", tipo: "osservato" },
+    { dato: "Test / secondary test", soglia: "Ritorno più debole (chiusura, range, velocità) e senza accettazione oltre", tipo: "regola" },
+    { dato: "Orario / sessione", soglia: "Londra 09:00–09:30, New York 14:30–16:30 Europe/Rome = priorità; fuori = neutro", tipo: "osservato" },
+    { dato: "Manipolazione istituzionale", soglia: "Proxy osservabile = penetrazione + reclaim; l'intento resta inferenza", tipo: "inferenza" },
+  ],
+  dominanza: [
+    { dato: "7a incipit", soglia: "Fallimento di nuovo lower low (long) o higher high (short) dentro zona HTF", tipo: "osservato" },
+    { dato: "7b indebolimento", soglia: "Higher low dopo lower low (o lower high dopo higher high): attenzione, non ancora cambio", tipo: "osservato" },
+    { dato: "7c cambio struttura", soglia: "Higher high/lower low con chiusura e accettazione oltre swing e dealing range; solo wick = rifiuto", tipo: "regola" },
+  ],
+  "markup-angolazione": [
+    { dato: "Pendenza wick inizio → wick fine", soglia: "ATR per barra; oltre 1 = pendenza estrema, da interpretare col contesto", tipo: "osservato" },
+    { dato: "Body/range medio", soglia: "Media |close−open|/(high−low): corpi pieni = displacement, corpi piccoli = indecisione", tipo: "osservato" },
+    { dato: "Efficienza direzionale H4", soglia: "|close fine − open inizio| / somma dei range nelle 24h", tipo: "osservato" },
+  ],
+  "rallentamento-mtf": [
+    { dato: "Efficienza H4 → H1 → M15", soglia: "Decay = efficienza che cala scendendo di timeframe; completo se cala a ogni gradino", tipo: "osservato" },
+    { dato: "Alternanza candele", soglia: "Frazione di cambi di colore tra candele non-doji consecutive", tipo: "osservato" },
+    { dato: "Overlap candele adiacenti", soglia: "Frazione di range sovrapposto sul range minore; alto = accalcamento", tipo: "osservato" },
+    { dato: "Compressione locale", soglia: "Range medio seconda metà / prima metà della finestra 24h", tipo: "osservato" },
+  ],
+  "creek-ice-backup": [
+    { dato: "Bordo del range (creek/ice)", soglia: "Superato con displacement e chiusure, non con una wick", tipo: "regola" },
+    { dato: "Backup / LPS", soglia: "Pullback verso bordo, zona origine o 50–75 senza chiusura invalidante", tipo: "osservato" },
+    { dato: "Sequenza Wyckoff completa", soglia: "Dai tag attuali non ricostruibile con certezza: la dichiari tu col voto", tipo: "inferenza" },
+  ],
+  "zona-origine": [
+    { dato: "Ampiezza zona in ATR, età in barre", soglia: "Registrate sempre; zona troppo ampia = stop troppo lontano, RR salta", tipo: "osservato" },
+    { dato: "Tocchi precedenti / freschezza", soglia: "Primo ritorno = fresca; mitigata più volte senza stabilizzazione = scarto", tipo: "regola" },
+    { dato: "Posizione 50/75 nella zona", soglia: "Sentinella al 50% zona, conservativa al 75% (supply) o 25% (demand)", tipo: "regola" },
+  ],
+  "numero-tondo": [
+    { dato: "Distanza dal tondo/mezzo", soglia: "In pip e in ATR; confluenza se entro 0,10 ATR dalla zona", tipo: "osservato" },
+    { dato: "Ruolo del tondo", soglia: "Conferma facoltativa; richiesto solo come compensazione dichiarata quando manca un'altra conferma", tipo: "regola" },
+  ],
+  compressione: [
+    { dato: "Compressione C (H4)", soglia: "C = media ATR14 ultime 6 / ultime 18 H4 chiuse; compresso se C < 1", tipo: "regola" },
+    { dato: "Numeratore, denominatore, ultima H4 usata", soglia: "Registrati: la compressione visiva libera è debole, conta la misura", tipo: "osservato" },
+    { dato: "Direzione dell'uscita", soglia: "La compressione non la dice: la decide il contesto alto", tipo: "inferenza" },
+  ],
+  "entry-sl-tp": [
+    { dato: "RR pianificato", soglia: "Almeno 1:3 prima dei costi nel piano primario; verificato dopo spread/costi", tipo: "regola" },
+    { dato: "Costi e fill", soglia: "Spread ×1,5 prudente, fill conservativi, mancati riempimenti a 0R", tipo: "regola" },
+    { dato: "R in euro", soglia: "Budget virtuale × rischio %: con rischio 0,25%, 1R = 0,25% del budget virtuale", tipo: "osservato" },
+    { dato: "Proporzione vincita/perdita", soglia: "Win rate basso regge solo se vincita media × win% > perdita media × loss%", tipo: "regola" },
+  ],
+};
+
+const GUIDA = {
+  "contesto-macro": {
+    semplice:
+      "Prima di cercare qualsiasi zona, dico dove sta andando il mercato in grande: sale, scende o è laterale, e perché. È la bussola: tutto il resto si valuta dentro questa direzione, mai contro senza un motivo dichiarato.",
+    perche:
+      "Il movimento grande si forma perché per giorni o settimane una parte continua a comprare (o vendere) più dell'altra: ogni ritracciamento viene assorbito e il prezzo fa massimi e minimi sempre più alti (o più bassi). La trendline unisce quei minimi crescenti: finché tiene, chi compra sta difendendo prezzi sempre più alti.",
+    contesto:
+      "Si valuta su Weekly e Daily, guardando mesi di grafico, prima di aprire H4. È il punto 1 perché decide la direzione ammessa del trade: long in contesto rialzista, short in contesto ribassista, niente in laterale confuso.",
+    comeValuto: [
+      "Segno gli swing evidenti Weekly/Daily: higher high + higher low = salita, lower high + lower low = discesa, bordi ripetuti = range.",
+      "Traccio la trendline sugli swing, non sulle wick isolate: una wick da sola non è struttura.",
+      "Dichiaro la fase e i motivi per iscritto prima di scendere di timeframe.",
+      "Se la trendline si rompe a chiusura con displacement, ridichiaro il contesto: non tengo la vecchia lettura per abitudine.",
+    ],
+    nonE:
+      "Non è contesto una trendline tirata su due punti comodi in H1, né «secondo me sale» senza swing che lo dimostrano. E attenzione: la lettura del contesto può essere ribaltata da chi guarda il grafico in modo diverso: per questo qui confermi tu Sì/No.",
+    esempio:
+      "Esempio didattico: EUR/USD Daily fa minimi a 1,05, poi 1,07, poi 1,09, massimi sempre più alti. Contesto: rialzista. Cercherò solo zone long in discount; uno short in mezzo alla salita sarebbe contro bussola.",
+    bande: [
+      { da: 0, a: 0.38, label: "swing crescenti" },
+      { da: 0.38, a: 0.72, label: "ritracciamenti assorbiti" },
+      { da: 0.72, a: 1, label: "trendline tiene" },
+    ],
+  },
+  "htf-daily": {
+    semplice:
+      "Scendo di un gradino: il Daily mi dice dove siamo nel range grande, l'H4 mi dice dove cercare la zona. I timeframe bassi (H1/M15) servono solo per il timing, mai per decidere la direzione.",
+    perche:
+      "Ogni timeframe è la stessa storia vista con una lente diversa. Il Daily mostra le decisioni di giorni (banche, fondi), l'H4 quelle di ore. Se le due lenti dicono la stessa direzione, la spinta è coerente; se litigano, il movimento H4 è probabilmente solo un respiro dentro il movimento Daily contrario.",
+    contesto:
+      "Si valuta subito dopo il contesto macro, prima di Fibonacci e zone. Allineamento Daily/H4 è regola d'obbligo: senza, il setup si scarta o si dichiara respiro, non si forza.",
+    comeValuto: [
+      "Daily: segno range, bordi e zone vecchie ancora rispettate; dico dove siamo (alto, basso, mezzo).",
+      "H4: verifico che la direzione cercata sia la stessa del Daily.",
+      "Misuro l'ATR14 H4: è il righello con cui esprimo distanze e ampiezze di zona.",
+      "H1/M15 li apro solo alla fine, per rallentamento e timing dell'entrata.",
+    ],
+    nonE:
+      "Non è allineamento un H4 rialzista dentro un Daily ribassista chiamato «inversione» senza cambio di dominanza sul Daily. Quello è operare contro il timeframe che conta di più.",
+    esempio:
+      "Esempio didattico: Daily in salita, prezzo a metà range; H4 ritraccia verso una vecchia zona. Allineati: cerco long. Se invece il Daily scendesse e l'H4 salisse, quel rimbalzo H4 per me è respiro, non setup long.",
+    bande: [
+      { da: 0, a: 0.4, label: "Daily: dove siamo" },
+      { da: 0.4, a: 0.75, label: "H4: cerca la zona" },
+      { da: 0.75, a: 1, label: "direzione unica" },
+    ],
+  },
+  fibonacci: {
+    semplice:
+      "Divido il range grande in percentuali. Sotto il 50% il prezzo è «a sconto» (discount: cerco long), sopra è «a premio» (premium: cerco short). Convenzione dell'immagine: percentuale = posizione nel range dal basso. Discount profondo = posizione 25/10 (cioè ritracciamento 75/90 dal massimo); premium profondo = posizione 75/90 (ritracciamento 75/90 dal minimo). Stessa profondità, letta dai due lati.",
+    perche:
+      "Si forma perché chi ha comprato in basso tende a vendere in alto e viceversa: il prezzo oscilla tra i bordi del range e il 50% è il punto di equilibrio dove nessuno dei due ha vantaggio di prezzo. Comprare in premium significa pagare caro dentro un range che può tornare all'equilibrio: la proporzione nasce già storta.",
+    contesto:
+      "Si valuta sul dealing range dei timeframe alti (Weekly/Daily/H4), dopo aver dichiarato l'ancoraggio. Qualifica la zona, non la crea: prima la zona deve avere senso strutturale, poi Fibonacci dice se il prezzo è buono.",
+    comeValuto: [
+      "Ancoro Fibonacci allo swing alto e basso del range HTF e lo dichiaro prima, senza spostarlo dopo.",
+      "Leggo la posizione % della zona candidata: long solo sotto il 50, short solo sopra (obbligatorio).",
+      "Profondità speculare: long in posizione 38/25/10, short in posizione 62/75/90; più è estrema, più la zona è «ottimale» secondo la checklist (75 di ritracciamento = posizione 25 per i long, 75 per gli short).",
+      "Se per far tornare i livelli devo riancorare, la lettura è falsa: scarto.",
+    ],
+    nonE:
+      "Non è Fibonacci un righello tirato sull'ultimo swing H1 per giustificare un'entrata già decisa. E la fascia profonda da sola non dimostra un vantaggio: qualifica il prezzo, non crea il setup. L'ancoraggio va dichiarato e verificato.",
+    esempio:
+      "Esempio didattico: range Daily 1,05–1,15, equilibrio 1,10. Una zona long a 1,07 è in discount profondo: posizione 20% dal minimo, cioè ritracciamento 80% dal massimo. La stessa zona a 1,13 sarebbe premium (posizione 80%): long lì dentro non lo cerco.",
+    bande: [
+      { da: 0, a: 0.34, label: "range HTF" },
+      { da: 0.34, a: 0.68, label: "50% equilibrio" },
+      { da: 0.68, a: 1, label: "discount / premium" },
+    ],
+  },
+  liquidita: {
+    semplice:
+      "Massimi o minimi uguali e ripetuti sono un parcheggio di stop: sopra i massimi uguali stanno gli stop di chi è short e gli ordini di chi insegue la rottura. Il mercato spesso va a prenderli prima di girare davvero.",
+    perche:
+      "Si forma perché il livello è ovvio per tutti: chi è dentro mette lo stop appena oltre, chi è fuori mette l'ordine di breakout appena oltre. Quegli ordini sono liquidità pronta: per riempire ordini grandi serve qualcuno che vende o compra, e gli stop innescati forniscono esattamente quello. La wick oltre il bordo con rientro rapido è la firma della presa.",
+    contesto:
+      "Si valuta su H4/Daily, ai bordi di range e sui livelli ovvi, meglio se coincide con numero tondo o bordo Daily. È una conferma facoltativa: da sola non giustifica un trade, ma spiega perché il prezzo è andato lì.",
+    comeValuto: [
+      "Cerco equal high/equal low: almeno 2 estremi uguali entro 0,15 ATR H4, o tondo/mezzo entro 0,10 ATR.",
+      "Conto i tocchi: 2–3 tocchi ripetuti rendono il livello sempre più ovvio e carico di stop.",
+      "La presa è wick oltre + chiusura di rientro; se chiude oltre e resta, è rottura vera, non caccia.",
+      "La uso come mappa: dove il prezzo potrebbe andare a cacciare prima di fare il movimento vero.",
+    ],
+    nonE:
+      "Non è liquidità presa una rottura con chiusure oltre e accettazione: lì il mercato non ha cacciato, ha cambiato prezzo. E gli stop non li vedo: la liquidità è una probabilità, non una prova.",
+    esempio:
+      "Esempio didattico: tre massimi uguali a 1,1000 in H4. Il prezzo buca a 1,1015 con una wick, chiude a 1,0990 e scende. Lettura: stop sopra 1,1000 presi, rottura falsa, ora il movimento vero può essere giù.",
+    bande: [
+      { da: 0, a: 0.45, label: "massimi uguali" },
+      { da: 0.45, a: 0.72, label: "caccia oltre il bordo" },
+      { da: 0.72, a: 1, label: "rientro" },
+    ],
+  },
+  "accumulo-distribuzione": {
+    semplice:
+      "Dopo una lunga discesa, il prezzo si ferma in un range laterale: se lì dentro qualcuno sta comprando assorbendo le vendite è accumulo, e dopo parte la salita. Speculare in alto dopo una salita: distribuzione, poi discesa. Decide da dove veniamo, non la forma del range da sola.",
+    perche:
+      "Si forma perché un operatore grande non può comprare tutto in una volta senza far salire il prezzo: compra a pezzi dentro un range, assorbendo chi vende in panico o per stanchezza. Le spinte in basso diventano sempre più deboli (selling climax, secondary test) finché i venditori finiscono: a quel punto basta poca domanda per far partire il markup.",
+    contesto:
+      "Si valuta a fine di una gamba direzionale HTF, dentro discount (accumulo) o premium (distribuzione), con compressione nel range. La conferma arriva solo dopo: spring/UTAD, cambio di dominanza, uscita dal range.",
+    comeValuto: [
+      "Guardo il posizionamento: range dopo discesa in discount = candidato accumulo; dopo salita in premium = candidato distribuzione.",
+      "Cerco climax, rimbalzo/reazione automatica e secondary test più debole.",
+      "Misuro durata e ampiezza in ATR e la compressione C: una pausa di due candele non è accumulo.",
+      "Finché non c'è caccia + reclaim + dominanza, lo chiamo solo «range/stabilizzazione»: accumulo certo dai soli OHLC non lo so distinguere.",
+    ],
+    nonE:
+      "Non è accumulo qualsiasi laterale in mezzo al nulla, né lo è perché «sembra Wyckoff». Senza contesto HTF e senza uscita confermata, accumulo e distribuzione si somigliano troppo: è esattamente il limite che questa valutazione deve chiarire.",
+    esempio:
+      "Esempio didattico: discesa da 1,15 a 1,05, poi settimane tra 1,05 e 1,08 con minimi che non scendono più. Lettura candidata: accumulo in discount. Diventa operativa solo con spring sotto 1,05, rientro e higher high.",
+    bande: [
+      { da: 0, a: 0.3, label: "discesa / climax" },
+      { da: 0.3, a: 0.78, label: "range: assorbimento" },
+      { da: 0.78, a: 1, label: "uscita" },
+    ],
+  },
+  "spring-utad": {
+    semplice:
+      "Lo spring è la finta rottura sotto il bordo basso dell'accumulo: il prezzo buca, prende gli stop sotto, e rientra subito. L'UTAD è la stessa cosa sopra la distribuzione. Il test successivo, più debole, conferma che la caccia è finita.",
+    perche:
+      "Si forma perché sotto il bordo stanno gli stop di chi è long nel range e gli ordini di chi vuole vendere la rottura: innescarli fornisce la liquidità per comprare a prezzo migliore e intrappola chi ha venduto la finta rottura, che poi deve ricomprare spingendo il prezzo su. È la caccia a chi è entrato nel momento sbagliato.",
+    contesto:
+      "Si valuta ai bordi di un accumulo/distribuzione già candidato, su H1/H4, con priorità nelle finestre di liquidità (Londra 09:00–09:30, New York 14:30–16:30): lì le cacce sono più frequenti. Fuori finestra è neutro, non scarto.",
+    comeValuto: [
+      "Penetrazione oltre il cluster con wick, distanza in ATR registrata, chiusura di rientro dentro il range.",
+      "Test/secondary test: ritorno verso il bordo più debole e senza accettazione oltre.",
+      "Orario registrato: in finestra spring sale la priorità di lettura, mai gate obbligatorio.",
+      "Dopo voglio markup/markdown o cambio di dominanza: spring da solo non basta per entrare.",
+    ],
+    nonE:
+      "Non è spring una rottura con chiusure sotto il bordo che ci restano: quella è continuazione ribassista. E «manipolazione istituzionale» resta un'inferenza: osservo penetrazione + reclaim, l'intento lo interpreto.",
+    esempio:
+      "Esempio didattico: accumulo tra 1,05 e 1,08. Alle 09:10 il prezzo scende a 1,0470, chiude la candela H1 a 1,0530, poi ritesta 1,0505 senza bucare. Lettura: spring + test, caccia finita, attendo dominanza.",
+    bande: [
+      { da: 0, a: 0.45, label: "range" },
+      { da: 0.45, a: 0.68, label: "spring: buco e rientro" },
+      { da: 0.68, a: 1, label: "test debole" },
+    ],
+  },
+  dominanza: {
+    semplice:
+      "La dominanza è chi comanda la struttura. In discesa comandano i venditori: massimi e minimi sempre più bassi. Quando arriva un minimo più alto del precedente (higher low) i venditori si indeboliscono; quando poi il prezzo supera l'ultimo massimo (higher high) la dominanza è cambiata.",
+    perche:
+      "Si forma perché la spinta si esaurisce: chi doveva vendere ha venduto, chi compra inizia a difendere prezzi più alti. L'higher low è la prima difesa riuscita; l'higher high è la prova che i compratori non difendono soltanto, attaccano e rompono la struttura precedente.",
+    contesto:
+      "Si valuta dopo spring/UTAD o a fine accumulo/distribuzione, su H4/H1, dentro la zona HTF coerente. È il ponte tra «range» e «movimento»: senza cambio di dominanza non parlo di inversione.",
+    comeValuto: [
+      "7a incipit: fallisce un nuovo lower low (long) dentro zona HTF.",
+      "7b indebolimento: higher low dopo lower low. Attenzione, non ancora cambio.",
+      "7c cambio: higher high con chiusura e accettazione oltre lo swing; solo wick = rifiuto, non cambio.",
+      "Speculare al ribasso: lower high poi lower low.",
+    ],
+    nonE:
+      "Non è cambio di dominanza un rimbalzo qualsiasi dentro la discesa, né un higher low senza higher high successivo. Finché la struttura non si rompe a chiusura, la dominanza vecchia comanda ancora.",
+    esempio:
+      "Esempio didattico: minimi a 1,0500, poi 1,0460 (lower low), poi 1,0490 (higher low: indebolimento), poi rottura a chiusura sopra 1,0620, ultimo massimo. Solo lì dichiaro dominanza rialzista.",
+    bande: [
+      { da: 0, a: 0.4, label: "lower low: comanda il ribasso" },
+      { da: 0.4, a: 0.68, label: "higher low" },
+      { da: 0.68, a: 1, label: "higher high: cambio" },
+    ],
+  },
+  "markup-angolazione": {
+    semplice:
+      "Il markup è l'uscita impulsiva dall'accumulo: candele piene che rompono la struttura e salgono. L'angolazione la misuro in ATR per barra dalla wick di inizio alla wick di fine, perché i gradi sullo schermo cambiano con lo zoom, la pendenza vera no.",
+    perche:
+      "Si forma perché nel range i venditori sono finiti e chi era short o fuori deve comprare di corsa: la domanda trova poca offerta e il prezzo si sposta in fretta, con corpi di candela pieni e pullback che tengono. Se la pendenza è estrema (oltre 1 ATR/barra) può essere climax o manipolazione: decide il contesto, non l'angolo da solo.",
+    contesto:
+      "Si valuta all'uscita da accumulo/distribuzione e alla rottura di struttura, su H4. È una fase della sequenza, non un segnale d'entrata: dice che il movimento è partito, poi cerco dove rientrare (backup, zona origine).",
+    comeValuto: [
+      "Displacement con chiusure oltre il bordo, non solo wick; pullback che tengono sopra.",
+      "Slope = spostamento in ATR diviso barre: confrontabile tra pair e timeframe, a differenza dei gradi a schermo.",
+      "Body/range medio: corpi pieni = displacement, corpi piccoli = indecisione.",
+      "Slope oltre 1 = estremo (3 casi su 146): possibile climax, lo segnalo, non lo chiamo manipolazione certa.",
+    ],
+    nonE:
+      "Non è markup una candela lunga isolata senza base prima e senza rottura di struttura: può essere solo una notizia. E l'angolazione da sola non dimostra un vantaggio: misura utile, non prova.",
+    esempio:
+      "Esempio didattico: base tra 1,05 e 1,06 per giorni, poi tre candele H4 piene fino a 1,0850 rompendo il massimo di struttura, pullback che tiene a 1,07. Lettura: markup partito, cerco il rientro, non inseguo.",
+    bande: [
+      { da: 0, a: 0.38, label: "base" },
+      { da: 0.38, a: 0.66, label: "markup impulsivo" },
+      { da: 0.66, a: 1, label: "pullback tiene" },
+    ],
+  },
+  "rallentamento-mtf": {
+    semplice:
+      "Se in H4 il prezzo sale deciso ma scendendo in H1 e M15 le candele si accalcano, si alternano rosse e verdi e non avanzano, la spinta sta perdendo forza. Il prossimo allungo tende a essere più piccolo: stallo o inversione in arrivo, con calma.",
+    perche:
+      "Si forma perché la domanda che spingeva si sta esaurendo o incontra offerta: ogni spinta viene assorbita, le candele si sovrappongono e lo spostamento netto per candela cala. Sui timeframe bassi lo vedi prima, come vedi prima le onde piccole quando la marea gira.",
+    contesto:
+      "Si valuta durante un markup/markdown H4, scendendo H4→H1→M15, e conta dove siamo nel range grande: rallentamento in premium a fine salita pesa più che a metà strada. Serve tempo: in M15 non gira il mercato subito.",
+    comeValuto: [
+      "Efficienza direzionale per timeframe: spostamento netto diviso somma dei range; decay se cala scendendo.",
+      "Alternanza: frazione di cambi di colore tra candele consecutive; alta = accalcamento.",
+      "Overlap: quanto i range di candele vicine si sovrappongono; alto = niente avanzamento.",
+      "Decay completo H4→H1→M15 = esaurimento più probabile, da confermare col contesto e con la struttura.",
+    ],
+    nonE:
+      "Non è rallentamento una pausa di due candele M15 dentro candele H1 ancora direzionali con displacement. E non è un segnale di inversione da solo: è un avviso di stanchezza.",
+    esempio:
+      "Esempio didattico: H4 sale da 1,07 a 1,10 con candele piene; vicino a 1,10 l'H1 fa candele piccole alternate e il M15 oscilla tra 1,0980 e 1,1010 senza chiudere oltre. Lettura: spinta stanca in premium, non inseguo long.",
+    bande: [
+      { da: 0, a: 0.42, label: "H4: markup" },
+      { da: 0.42, a: 0.72, label: "H1: accalca" },
+      { da: 0.72, a: 1, label: "M15: alterna" },
+    ],
+  },
+  "creek-ice-backup": {
+    semplice:
+      "Dopo il primo markup che rallenta sopra il bordo dell'accumulo (il «creek», il ruscello da saltare), il prezzo salta oltre il bordo e poi torna indietro a testarlo: quel pullback che tiene sopra il bordo è il backup, l'ultimo punto di supporto (LPS) prima del secondo markup. Speculare sotto la distribuzione: Break Through the Ice.",
+    perche:
+      "Si forma perché il bordo alto del range era resistenza per settimane: chi aveva comprato lì in passato e era in perdita vende a pareggio al primo ritorno. Se il backup tiene, quella vendita è stata assorbita e la strada sopra è libera; se il prezzo rientra nel range, il salto era falso.",
+    contesto:
+      "Si valuta dopo accumulo + spring + dominanza + primo markup, su H4/H1. È la sequenza Wyckoff avanzata: senza le fasi prima, una rottura qualsiasi non è un creek.",
+    comeValuto: [
+      "Bordo del range superato con displacement e chiusure, non con una wick.",
+      "Backup/LPS: pullback verso bordo, zona origine o 50–75 senza chiusura invalidante sotto il bordo.",
+      "Poi secondo markup e possibile ri-accumulo più in alto.",
+      "Dichiaro il limite: la sequenza completa non è ricostruibile con certezza dai soli dati, la validi tu col voto.",
+    ],
+    nonE:
+      "Non è creek/ice la prima rottura di un bordo senza accumulo prima e senza backup che tiene. Chiamare creek ogni breakout è solo dare un nome Wyckoff a un breakout.",
+    esempio:
+      "Esempio didattico: accumulo 1,05–1,08, markup fino a 1,0950, salto sopra 1,08 già avvenuto, pullback a 1,0820 che tiene e ripartenza. Lettura: backup riuscito, il bordo è diventato supporto.",
+    bande: [
+      { da: 0, a: 0.38, label: "accumulo" },
+      { da: 0.38, a: 0.66, label: "markup + salto" },
+      { da: 0.66, a: 1, label: "backup tiene" },
+    ],
+  },
+  "zona-origine": {
+    semplice:
+      "La zona di origine è il punto esatto da cui è partito il movimento che ha rotto la struttura: l'ultima base prima del displacement. È lì che il prezzo torna a ricaricarsi, non in una zona qualsiasi lungo la strada.",
+    perche:
+      "Si forma perché in quella base sono rimasti ordini non riempiti di chi ha spinto il movimento: quando il prezzo ci torna, quegli ordini e chi aveva perso il treno difendono la zona. Più volte viene toccata, più quegli ordini si consumano e più la zona si indebolisce.",
+    contesto:
+      "Si valuta dopo markup/markdown e rottura di struttura, su H4, e deve stare in discount (long) o premium (short) oltre il 50%. È regola d'obbligo: senza zona di origine non c'è operazione, qualunque conferma ci sia.",
+    comeValuto: [
+      "Individuo l'ultima base/compressione prima del displacement che rompe la struttura.",
+      "Registro ampiezza in ATR ed età in barre: zona troppo ampia = stop lontano, proporzione salta.",
+      "Conto i tocchi: primo ritorno = fresca; mitigata più volte senza stabilizzazione = scarto.",
+      "Verifico che non sia invalidata da chiusure oltre e che stia dalla parte giusta del 50%.",
+    ],
+    nonE:
+      "Non è zona di origine un livello dove il prezzo è solo passato, né una zona già attraversata con chiusure. Se il movimento è partito da altrove, quella è una zona qualsiasi con un nome importante.",
+    esempio:
+      "Esempio didattico: base H4 tra 1,0680 e 1,0720, poi displacement fino a 1,0950 con rottura di struttura. Il pendente long va in quella base al ritorno, con stop sotto 1,0680: lì è partito tutto.",
+    bande: [
+      { da: 0, a: 0.4, label: "base di origine" },
+      { da: 0.4, a: 0.68, label: "rottura struttura" },
+      { da: 0.68, a: 1, label: "ritorno in zona" },
+    ],
+  },
+  "numero-tondo": {
+    semplice:
+      "Il numero tondo (1,1000, 150,00) è un livello che tutti guardano: ordini, stop e prese di profitto si concentrano lì. Se la zona di origine coincide con un tondo, il livello è più difeso. Ma è una conferma, mai una zona da sola.",
+    perche:
+      "Si forma per psicologia e abitudine operativa: gli umani e molti algoritmi piazzano ordini ai numeri pieni. Quella concentrazione rende il tondo un magnete e un muro insieme: il prezzo ci arriva spesso (liquidità) e lì trova reazione o caccia.",
+    contesto:
+      "Si valuta in confluenza con zona di origine e premium/discount corretti, su H4/Daily. Quando manca una conferma forte, il tondo può diventare compensazione obbligatoria dichiarata prima: tolta una conferma, ne pretendo un'altra.",
+    comeValuto: [
+      "Misuro la distanza zona–tondo in pip e in ATR: confluenza se entro 0,10 ATR.",
+      "Tondo pieno pesa più del mezzo tondo, secondo la coppia.",
+      "Lo conto solo come conferma aggiuntiva sopra le regole obbligatorie già rispettate.",
+      "Da solo non giustifica mai un'operazione, anche se il livello «sembra» reagire.",
+    ],
+    nonE:
+      "Non è un setup «compra il tondo perché è tondo». Il tondo da solo non dimostra un vantaggio: è una conferma, non un setup.",
+    esempio:
+      "Esempio didattico: zona di origine long tra 1,0990 e 1,1010, cioè sul tondo 1,1000, in discount. Confluenza piena. La stessa zona a 1,0937 senza tondo resta valida, ma con una conferma in meno.",
+    bande: [
+      { da: 0, a: 0.42, label: "discesa verso il livello" },
+      { da: 0.42, a: 0.72, label: "zona sul tondo" },
+      { da: 0.72, a: 1, label: "reazione" },
+    ],
+  },
+  compressione: {
+    semplice:
+      "Dopo il movimento il mercato si ferma: candele sempre più piccole, range che si stringe. È pausa e ricarica, come il respiro prima dello sforzo. La direzione dell'uscita non la dice la compressione: la decide il contesto alto.",
+    perche:
+      "Si forma perché le due parti sono in equilibrio temporaneo e gli ordini si accumulano ai bordi stretti del range: stop sopra e sotto, breakout in attesa. Quando una parte cede, quegli ordini innescati accelerano l'uscita: per questo dopo la compressione il movimento spesso è deciso.",
+    contesto:
+      "Si valuta dopo una gamba direzionale o dentro accumulo/distribuzione, su H4, come ultimo controllo prima del piano. Con liquidità ai bordi è accumulo/distribuzione in formazione; da sola è solo pausa.",
+    comeValuto: [
+      "Misuro C = media ATR14 ultime 6 H4 diviso ultime 18 H4 chiuse: compresso se C < 1.",
+      "Registro numeratore, denominatore e ultima H4 usata: la compressione a occhio è debole, conta la misura.",
+      "Guardo la forma: massimi più bassi e minimi più alti, o banda piatta stretta.",
+      "Se non è compresso né stabilizzato, aspetto: non entro nel rumore largo.",
+    ],
+    nonE:
+      "Non è compressione un laterale largo e disordinato con candele grandi alternate: quello è rumore, non ricarica. E la compressione non predice la direzione: chi la usa così sta indovinando.",
+    esempio:
+      "Esempio didattico: dopo la salita a 1,10, per due giorni il prezzo oscilla tra 1,0920 e 1,0980 con candele H4 sempre più piccole, C = 0,7. Lettura: compressione in premium dentro contesto rialzista: attendo l'uscita e il backup, non anticipo.",
+    bande: [
+      { da: 0, a: 0.36, label: "gamba direzionale" },
+      { da: 0.36, a: 0.76, label: "compressione" },
+      { da: 0.76, a: 1, label: "uscita" },
+    ],
+  },
+  "entry-sl-tp": {
+    semplice:
+      "Solo alla fine scrivo il piano con i numeri: pendente limit dentro la zona di origine, stop oltre l'invalidazione, target al prossimo livello con proporzione almeno 1:3 dopo i costi. Se la proporzione non c'è, il trade non esiste anche se tutto il resto è bello.",
+    perche:
+      "La proporzione esiste perché vincere spesso non è garantito: con vincita media 3R e perdita media 1R, anche vincendo il 30% delle volte si sta sopra il pareggio; con 1:1 servirebbe vincere più del 50%. La matematica decide prima dell'entusiasmo.",
+    contesto:
+      "Si valuta per ultimo, dopo tutti i punti precedenti, e si verifica in simulazione con costi prudenti (spread ×1,5, fill conservativi, mancati riempimenti a 0R). Metodo NON VALIDATA: nessun ordine reale.",
+    comeValuto: [
+      "Entry pendente in zona, mai inseguimento a mercato; sentinella al 50% zona o conservativa più profonda.",
+      "SL oltre zona/invalidazione con buffer per spread e wick: se devo stringerlo per far tornare l'1:3, scarto.",
+      "TP al prossimo livello strutturale; RR almeno 1:3 ricalcolato includendo i costi.",
+      "R in euro dal budget virtuale: rischio % dichiarato prima (es. 0,25% del budget = 1R). Piano scritto prima, poi verifica in simulazione.",
+    ],
+    nonE:
+      "Non è un piano spostare stop e target finché il rapporto «torna»: quello è disegnare la proporzione, non averla. E un piano senza invalidazione dichiarata non è un piano, è una speranza.",
+    esempio:
+      "Esempio didattico: zona long 1,0680–1,0720, pendente a 1,0700, stop 1,0660 (40 pip di rischio), target 1,0820 (120 pip): 1:3 prima dei costi. Se il target strutturale fosse a 1,0760, sarebbe 1:1,5: scarto, anche con tutti i punti precedenti perfetti.",
+    bande: [
+      { da: 0, a: 0.4, label: "ritorno in zona" },
+      { da: 0.4, a: 0.66, label: "pendente riempito" },
+      { da: 0.66, a: 1, label: "verso TP / SL" },
+    ],
+  },
+};
+    </script>
+    <script>
+      var TIPO_LABEL = {
+        osservato: { label: "Dato osservato", color: "var(--accent)" },
+        regola: { label: "Regola / soglia", color: "var(--warn)" },
+        inferenza: { label: "Inferenza non osservabile", color: "var(--bad)" }
+      };
+
+      function fascia(v) {
+        if (v >= 8) return { label: "fatta bene", color: "var(--good)" };
+        if (v >= 5) return { label: "da rivedere", color: "var(--warn)" };
+        return { label: "sbagliata", color: "var(--bad)" };
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // Candele didattiche generate dal percorso dichiarato del punto:
+      // deterministiche, nessuna casualità, nessun caso reale.
+      function candeleDaPercorso(punti, n) {
+        var pts = punti.split(" ").map(function (c) {
+          var p = c.split(",").map(Number);
+          return { x: p[0], y: p[1] };
+        });
+        var first = pts[0], last = pts[pts.length - 1];
+        function yAt(x) {
+          for (var i = 1; i < pts.length; i++) {
+            var a = pts[i - 1], b = pts[i];
+            if (x <= b.x) {
+              var t = b.x === a.x ? 0 : (x - a.x) / (b.x - a.x);
+              return a.y + (b.y - a.y) * t;
+            }
+          }
+          return last.y;
+        }
+        var w = (last.x - first.x) / n, out = [];
+        for (var i = 0; i < n; i++) {
+          var x0 = first.x + i * w;
+          var open = yAt(x0), close = yAt(x0 + w);
+          var giro = Math.abs(yAt(x0 + w * 1.6) - close);
+          var wick = 2.5 + Math.min(7, giro * 0.55) + ((i * 7) % 3);
+          out.push({
+            x: x0 + w / 2, bw: Math.max(3.2, w * 0.62), open: open, close: close,
+            high: Math.min(open, close) - wick, low: Math.max(open, close) + wick * 0.8,
+            su: close < open
+          });
+        }
+        return out;
+      }
+
+      function diagramma(p, grande) {
+        var bande = (GUIDA[p.id] && GUIDA[p.id].bande) || [];
+        var bandaColors = ["var(--accent)", "var(--warn)", "var(--good)"];
+        var s = '<svg viewBox="0 0 320 196" role="img" aria-label="Grafico a candele didattico: ' +
+          esc(p.titolo) + ". Fasi: " + esc(bande.map(function (b) { return b.label; }).join(", ")) +
+          '. Non è un caso reale.">';
+        bande.forEach(function (b, i) {
+          var col = bandaColors[i % bandaColors.length];
+          var fs = Math.min(8.2, ((b.a - b.da) * 320) / (b.label.length * 0.54));
+          s += '<rect x="' + b.da * 320 + '" y="0" width="' + (b.a - b.da) * 320 + '" height="16" fill="' + col + '" opacity="0.16"/>';
+          s += '<line x1="' + b.da * 320 + '" x2="' + b.da * 320 + '" y1="16" y2="196" stroke="' + col + '" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.55"/>';
+          s += '<text x="' + (b.da + (b.a - b.da) / 2) * 320 + '" y="11.5" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="' + col + '">' + esc(b.label) + "</text>";
+        });
+        s += '<g transform="translate(0 16)">';
+        [30, 60, 90, 120, 150].forEach(function (y) {
+          s += '<line x1="0" x2="320" y1="' + y + '" y2="' + y + '" stroke="var(--border)" stroke-width="0.6"/>';
+        });
+        if (p.fib) {
+          var fibLines = [
+            { y: 34, label: "90 premium", strong: false }, { y: 52, label: "75", strong: true },
+            { y: 68, label: "62", strong: false }, { y: 90, label: "50 equilibrio", strong: true },
+            { y: 112, label: "38", strong: false }, { y: 128, label: "25", strong: false },
+            { y: 146, label: "10 discount", strong: false }
+          ];
+          s += '<rect x="0" y="20" width="320" height="70" fill="var(--bad)" opacity="0.08"/>';
+          s += '<rect x="0" y="90" width="320" height="70" fill="var(--good)" opacity="0.08"/>';
+          fibLines.forEach(function (l) {
+            s += '<line x1="0" x2="320" y1="' + l.y + '" y2="' + l.y + '" stroke="' +
+              (l.strong ? "var(--accent)" : "var(--dim)") + '" stroke-width="' + (l.strong ? 1.4 : 0.8) + '"' +
+              (l.strong ? "" : ' stroke-dasharray="4 3"') + "/>";
+            s += '<text x="314" y="' + (l.y - 3) + '" text-anchor="end" font-size="9" fill="var(--dim)">' + esc(l.label) + "</text>";
+          });
+        }
+        if (p.livelli) {
+          [
+            { y: 40, label: "TP · 1:3 dopo costi", color: "var(--good)" },
+            { y: 106, label: "entry pendente in zona", color: "var(--accent)" },
+            { y: 128, label: "SL oltre invalidazione", color: "var(--bad)" }
+          ].forEach(function (l) {
+            s += '<line x1="0" x2="320" y1="' + l.y + '" y2="' + l.y + '" stroke="' + l.color + '" stroke-width="1.4" stroke-dasharray="6 3"/>';
+            s += '<text x="6" y="' + (l.y - 4) + '" font-size="9.5" font-weight="700" fill="' + l.color + '">' + esc(l.label) + "</text>";
+          });
+        }
+        if (p.zona) {
+          s += '<rect x="' + p.zona.x + '" y="' + p.zona.y + '" width="' + p.zona.w + '" height="' + p.zona.h +
+            '" fill="var(--warn)" opacity="0.16" stroke="var(--warn)" stroke-width="1.2" stroke-dasharray="5 3" rx="3"/>';
+          s += '<text x="' + (p.zona.x + 4) + '" y="' + (p.zona.y + 11) + '" font-size="9" font-weight="700" fill="var(--warn)">' + esc(p.zona.label) + "</text>";
+        }
+        candeleDaPercorso(p.punti, grande ? 36 : 30).forEach(function (c) {
+          var col = c.su ? "var(--good)" : "var(--bad)";
+          s += '<line x1="' + c.x + '" x2="' + c.x + '" y1="' + c.high + '" y2="' + c.low + '" stroke="' + col + '" stroke-width="1.1"/>';
+          s += '<rect x="' + (c.x - c.bw / 2) + '" y="' + Math.min(c.open, c.close) + '" width="' + c.bw +
+            '" height="' + Math.max(1.6, Math.abs(c.close - c.open)) + '" fill="' + col + '" rx="0.6"/>';
+        });
+        s += '<polyline points="' + p.punti + '" fill="none" stroke="var(--text)" stroke-width="1.1" stroke-dasharray="1 4" stroke-linecap="round" opacity="0.65"/>';
+        p.etichette.forEach(function (e) {
+          s += '<text x="' + e.x + '" y="' + e.y + '"' + (e.anchor ? ' text-anchor="' + e.anchor + '"' : "") +
+            ' font-size="9.5" font-weight="700" fill="var(--accent)">' + esc(e.testo) + "</text>";
+        });
+        s += "</g></svg>";
+        return s;
+      }
+
+      function datiHtml(id) {
+        return (DATI[id] || []).map(function (d) {
+          var t = TIPO_LABEL[d.tipo];
+          return '<div class="dato-card"><div class="dato-head"><strong>' + esc(d.dato) +
+            '</strong><span class="tipo mono" style="color:' + t.color + '">' + t.label +
+            "</span></div><p>" + esc(d.soglia) + "</p></div>";
+        }).join("");
+      }
+      function basiHtml(p) {
+        return '<ul class="basi">' + p.basi.map(function (b) {
+          return '<li><span class="arr" aria-hidden="true">▸</span><span>' + esc(b) + "</span></li>";
+        }).join("") + "</ul>";
+      }
+
+      // Stato della sessione: voti e note vivono solo in questa pagina.
+      var votes = {}; // id -> { vote, confirm, note }
+      var current = 0;
+      var showSummary = false;
+      var draftNote = "";
+      var draftConfirm = "";
+      var lastFocus = null;
+
+      function votedCount() {
+        return PROCESSI.filter(function (p) { return votes[p.id]; }).length;
+      }
+      function firstUnvoted() {
+        for (var i = 0; i < PROCESSI.length; i++) if (!votes[PROCESSI[i].id]) return i;
+        return -1;
+      }
+      function maxReachable() {
+        var f = firstUnvoted();
+        return f === -1 ? PROCESSI.length - 1 : f;
+      }
+      function loadDraft() {
+        var p = PROCESSI[current], v = votes[p.id];
+        draftNote = v ? v.note : "";
+        draftConfirm = v ? v.confirm : "";
+      }
+
+      function renderProgress() {
+        var n = votedCount();
+        document.getElementById("progress-count").textContent = n + "/" + PROCESSI.length;
+        document.getElementById("progress-fill").style.width = (n / PROCESSI.length * 100) + "%";
+        document.getElementById("progress-bar").setAttribute("aria-valuenow", n);
+        var max = maxReachable();
+        document.getElementById("stepper").innerHTML = PROCESSI.map(function (p, i) {
+          var v = votes[p.id];
+          var active = !showSummary && i === current;
+          var style = "";
+          if (!active && v) style = ' style="color:' + fascia(v.vote).color + '"';
+          return '<li><button type="button" data-step="' + i + '"' + (i > max ? " disabled" : "") +
+            (active ? ' class="active" aria-current="step"' : "") + style +
+            ' aria-label="Punto ' + (i + 1) + ": " + esc(p.breve) + (v ? ", votato " + v.vote + " su 10" : ", da votare") + '">' +
+            (i + 1) + " " + esc(p.breve) + (v ? " · " + v.vote : "") + "</button></li>";
+        }).join("");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-step]"), function (btn) {
+          btn.addEventListener("click", function () {
+            current = Number(btn.getAttribute("data-step"));
+            showSummary = false;
+            loadDraft();
+            render();
+          });
+        });
+      }
+
+      function renderPoint() {
+        var p = PROCESSI[current];
+        var v = votes[p.id];
+        var isFirst = current === 0;
+        var max = maxReachable();
+        var html = "";
+        html += '<div class="meta-row"><p>Punto ' + (current + 1) + " di " + PROCESSI.length +
+          (v ? " · già votato " + v.vote + "/10, puoi cambiarlo" : "") +
+          '</p><button type="button" class="link-btn" id="go-summary">Riepilogo voti</button></div>';
+        html += '<p class="note-text">Un punto alla volta, in ordine: dichiarazione, basi, dati e soglie, poi il tuo voto. Non si salta avanti senza votare.</p>';
+        html += '<h3 class="point-title">' + esc(p.titolo) + "</h3>";
+        html += '<button type="button" class="diagram-btn" id="diagram-open" aria-label="Apri la guida completa del punto ' +
+          (current + 1) + ": " + esc(p.breve) + '. Che cazzo vuole questo?">' + diagramma(p, false) + "</button>";
+        html += '<p class="caption">Schema didattico del movimento (candele e fasi prima / durante / dopo), non un caso reale. Tocca l\'immagine per la guida completa.</p>';
+        html += '<button type="button" class="guide-btn" id="guide-open"><span class="q" aria-hidden="true">?</span>Che cazzo vuole questo? Apri la guida</button>';
+        html += '<p class="guide-hint">Nel pop-up trovi tutto: cosa significa in parole semplici, perché il movimento si forma, in quale contesto si valuta, cosa guardare, cosa lo smentisce, errore comune, esempio concreto, dati e soglie.</p>';
+        html += '<p class="dichiarazione">' + esc(p.dichiarazione) + "</p>";
+        html += '<h4 class="section">Le basi che mi fanno pensare così</h4>' + basiHtml(p);
+        html += '<h4 class="section">Dati prelevati e soglie usate</h4>';
+        html += '<p class="note-text">Autenticità = questi numeri e queste soglie, dichiarati prima. La similarità tra casi non è somiglianza visiva libera: è confronto tra vettori di feature normalizzate (in ATR e per timeframe). Dato osservato e regola sono separati dall\'inferenza, che dai soli OHLC non si può osservare.</p>';
+        html += datiHtml(p.id);
+        html += '<p class="callout"><strong>Cosa mi smentirebbe:</strong> ' + esc(p.smentita) + "</p>";
+        html += '<p class="callout dim"><strong>Evidenza finora:</strong> ' + esc(p.evidenza) + "</p>";
+
+        if (isFirst) {
+          html += '<h4 class="section">Confermi che il contesto macro si legge così? <span class="req">*</span></h4>';
+          html += '<div class="confirm-grid">' +
+            '<button type="button" data-confirm="si" aria-pressed="' + (draftConfirm === "si") + '">Sì, confermo</button>' +
+            '<button type="button" data-confirm="no" aria-pressed="' + (draftConfirm === "no") + '">No, non così</button></div>';
+        }
+
+        html += '<label class="field" for="note">Cosa vedi di diverso? <span>(facoltativo, resta col voto nel riepilogo)</span></label>';
+        html += '<textarea id="note" rows="2" placeholder="Es. per me questo punto si riconosce da…">' + esc(draftNote) + "</textarea>";
+
+        html += '<h4 class="section">Voto a questo punto <span class="req">*</span> <span style="font-weight:400;color:var(--dim)">(1 = sbagliato, 10 = fatto bene; un tocco registra e avanza)</span></h4>';
+        if (isFirst && draftConfirm === "") {
+          html += '<p class="warn-text">Prima conferma Sì/No qui sopra, poi dai il voto.</p>';
+        }
+        html += '<div class="votes" role="group" aria-label="Voto da 1 a 10">';
+        for (var n = 1; n <= 10; n++) {
+          var sel = v && v.vote === n;
+          var col = fascia(n).color;
+          var style = sel
+            ? ' style="border-color:' + col + ";background:" + col + ';color:#fff"'
+            : ' style="color:' + col + '"';
+          html += '<button type="button" data-vote="' + n + '" aria-label="Voto ' + n + ' su 10" aria-pressed="' + !!sel + '"' +
+            (isFirst && draftConfirm === "" ? " disabled" : "") + style + ">" + n + "</button>";
+        }
+        html += "</div>";
+
+        html += '<div class="nav-row">' +
+          '<button type="button" id="prev"' + (current === 0 ? " disabled" : "") + ">← Precedente</button>" +
+          '<button type="button" id="next"' + (current >= max ? " disabled" : "") + ">Successivo →</button></div>";
+
+        document.getElementById("point-view").innerHTML = html;
+
+        document.getElementById("go-summary").addEventListener("click", function () {
+          showSummary = true; render();
+        });
+        document.getElementById("diagram-open").addEventListener("click", openGuide);
+        document.getElementById("guide-open").addEventListener("click", openGuide);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-confirm]"), function (btn) {
+          btn.addEventListener("click", function () {
+            draftConfirm = btn.getAttribute("data-confirm");
+            renderPoint();
+          });
+        });
+        document.getElementById("note").addEventListener("input", function (e) {
+          draftNote = e.target.value;
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-vote]"), function (btn) {
+          btn.addEventListener("click", function () {
+            votes[p.id] = {
+              vote: Number(btn.getAttribute("data-vote")),
+              confirm: isFirst ? draftConfirm : (v ? v.confirm : ""),
+              note: draftNote.trim()
+            };
+            var next = -1;
+            for (var i = current + 1; i < PROCESSI.length; i++) {
+              if (!votes[PROCESSI[i].id]) { next = i; break; }
+            }
+            if (next === -1) next = firstUnvoted();
+            if (next === -1) { showSummary = true; }
+            else { current = next; loadDraft(); }
+            render();
+            window.scrollTo(0, 0);
+          });
+        });
+        document.getElementById("prev").addEventListener("click", function () {
+          if (current > 0) { current--; loadDraft(); render(); }
+        });
+        document.getElementById("next").addEventListener("click", function () {
+          if (current < maxReachable()) { current++; loadDraft(); render(); }
+        });
+      }
+
+      function summaryText() {
+        var lines = [];
+        lines.push("PROCESSI TRADING — percorso in 14 punti, voti di valutazione");
+        lines.push("Metodo NON VALIDATA · nessun ordine reale · IPE non definito (fuori dal punteggio)");
+        lines.push("");
+        var scores = [];
+        PROCESSI.forEach(function (p, i) {
+          var v = votes[p.id];
+          if (v) scores.push(v.vote);
+          lines.push((i + 1) + ". " + p.titolo + " — " + (v ? v.vote + "/10 (" + fascia(v.vote).label + ")" : "DA VOTARE"));
+          if (i === 0 && v && v.confirm) {
+            lines.push("   Contesto macro confermato: " + (v.confirm === "si" ? "Sì" : "No"));
+          }
+          if (v && v.note) lines.push("   Cosa vedo di diverso: " + v.note);
+        });
+        lines.push("");
+        if (scores.length) {
+          var avg = scores.reduce(function (a, b) { return a + b; }, 0) / scores.length;
+          var bene = scores.filter(function (x) { return x >= 8; }).length;
+          var rivedere = scores.filter(function (x) { return x >= 5 && x < 8; }).length;
+          var male = scores.filter(function (x) { return x < 5; }).length;
+          lines.push("Votati " + scores.length + "/" + PROCESSI.length + " · media " + avg.toFixed(1) + "/10" +
+            " · fatti bene (8-10): " + bene + " · da rivedere (5-7): " + rivedere + " · sbagliati (1-4): " + male);
+          var forti = PROCESSI.filter(function (p) { return votes[p.id] && votes[p.id].vote >= 8; })
+            .map(function (p) { return p.breve; }).join(", ");
+          var deboli = PROCESSI.filter(function (p) { return votes[p.id] && votes[p.id].vote < 5; })
+            .map(function (p) { return p.breve; }).join(", ");
+          lines.push("Punti forti: " + (forti || "nessuno"));
+          lines.push("Punti da correggere: " + (deboli || "nessuno"));
+        } else {
+          lines.push("Nessun voto ancora.");
+        }
+        return lines.join("\n");
+      }
+
+      function renderSummary() {
+        var scores = PROCESSI.map(function (p) { return votes[p.id] && votes[p.id].vote; })
+          .filter(function (x) { return x != null; });
+        var max = maxReachable();
+        var html = '<h3 class="point-title">Riepilogo e incrocio dei voti</h3>';
+        if (scores.length) {
+          var avg = scores.reduce(function (a, b) { return a + b; }, 0) / scores.length;
+          var bene = scores.filter(function (x) { return x >= 8; }).length;
+          var rivedere = scores.filter(function (x) { return x >= 5 && x < 8; }).length;
+          var male = scores.filter(function (x) { return x < 5; }).length;
+          html += '<p class="intro">Media <strong style="color:var(--text)">' + avg.toFixed(1) + "/10</strong> · " +
+            '<strong style="color:var(--good)">' + bene + " punti fatti bene (8–10)</strong> · " +
+            '<strong style="color:var(--warn)">' + rivedere + " da rivedere (5–7)</strong> · " +
+            '<strong style="color:var(--bad)">' + male + " sbagliati (1–4)</strong>" +
+            (scores.length < PROCESSI.length ? " · " + (PROCESSI.length - scores.length) + " ancora da votare" : "") +
+            ". I punti con voto basso sono quelli da correggere prima di fidarsi del percorso. Tocca un punto per rivederlo o cambiare voto.</p>";
+        } else {
+          html += '<p class="intro">Nessun voto ancora: parti dal punto 1.</p>';
+        }
+
+        html += '<div class="summary-list">';
+        PROCESSI.forEach(function (p, i) {
+          var v = votes[p.id];
+          html += '<button type="button" class="summary-item" data-goto="' + i + '"' + (i > max ? " disabled" : "") + ">" +
+            '<span class="summary-head"><strong>' + esc(p.titolo) + '</strong>' +
+            '<span class="summary-vote mono" style="color:' + (v ? fascia(v.vote).color : "var(--dim)") + '">' +
+            (v ? v.vote + "/10" : "DA VOTARE") + "</span></span>";
+          if (v) {
+            html += '<span class="summary-sub">' + fascia(v.vote).label +
+              (i === 0 && v.confirm ? " · contesto confermato: " + (v.confirm === "si" ? "Sì" : "No") : "") + "</span>";
+          }
+          if (v && v.note) html += '<span class="summary-note">«' + esc(v.note) + "»</span>";
+          html += "</button>";
+        });
+        html += "</div>";
+
+        html += '<div class="callout"><strong>Come confronto i casi (similarità).</strong> ' +
+          '<span style="color:var(--dim)">Ogni caso diventa un vettore di feature normalizzate: swing HH/HL/LH/LL, posizione Fibonacci %, ATR e pendenza ATR/barra, body/range, efficienza e alternanza/overlap H4/H1/M15, compressione C, tocchi/età/ampiezza zona, distanza dal tondo, orario/sessione, dominanza 7a/7b/7c, backup, spring/test proxy, costi/R. Due casi sono «simili» se le feature sono vicine, non se i grafici si somigliano a occhio. Accumulo/distribuzione certi, intento/manipolazione e IPE restano inferenze fuori dal vettore.</span></div>';
+
+        html += '<h4 class="section">Riepilogo copiabile</h4>';
+        html += '<p class="note-text">Testo pronto da incollare dove vuoi: contiene voti, conferma sul contesto, note e incrocio finale.</p>';
+        html += '<textarea id="copy-box" class="copy-box" rows="14" readonly>' + esc(summaryText()) + "</textarea>";
+        html += '<button type="button" class="primary" id="copy-btn">Copia il riepilogo</button>';
+        html += '<p class="copied" id="copied" role="status"></p>';
+        html += '<button type="button" class="secondary" id="download-btn">Scarica il riepilogo (.txt)</button>';
+        html += '<button type="button" class="secondary" id="back-btn">Torna al percorso</button>';
+        html += '<button type="button" class="secondary" id="reset-btn">Azzera voti e ricomincia</button>';
+
+        document.getElementById("summary-view").innerHTML = html;
+
+        Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function (btn) {
+          btn.addEventListener("click", function () {
+            current = Number(btn.getAttribute("data-goto"));
+            showSummary = false;
+            loadDraft();
+            render();
+          });
+        });
+        document.getElementById("copy-btn").addEventListener("click", function () {
+          var box = document.getElementById("copy-box");
+          var done = function () {
+            document.getElementById("copied").textContent = "Riepilogo copiato.";
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(box.value).then(done, function () {
+              box.focus(); box.select();
+              try { document.execCommand("copy"); done(); }
+              catch (e) { document.getElementById("copied").textContent = "Seleziona il testo qui sopra e copialo a mano."; }
+            });
+          } else {
+            box.focus(); box.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { document.getElementById("copied").textContent = "Seleziona il testo qui sopra e copialo a mano."; }
+          }
+        });
+        document.getElementById("download-btn").addEventListener("click", function () {
+          var blob = new Blob([summaryText()], { type: "text/plain;charset=utf-8" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "processi-trading-riepilogo.txt";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        });
+        document.getElementById("back-btn").addEventListener("click", function () {
+          showSummary = false;
+          var f = firstUnvoted();
+          if (f !== -1) current = f;
+          loadDraft();
+          render();
+        });
+        document.getElementById("reset-btn").addEventListener("click", function () {
+          votes = {};
+          current = 0;
+          showSummary = false;
+          loadDraft();
+          render();
+          window.scrollTo(0, 0);
+        });
+      }
+
+      function openGuide() {
+        var p = PROCESSI[current];
+        var g = GUIDA[p.id];
+        lastFocus = document.activeElement;
+        var html = '<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Guida completa: ' + esc(p.titolo) + '">';
+        html += '<div class="sheet" id="sheet">';
+        html += '<div class="sheet-head"><div><p class="kicker">Che cazzo vuole questo? · Punto ' + (current + 1) + " di " + PROCESSI.length +
+          "</p><h3>" + esc(p.titolo) + '</h3></div>' +
+          '<button type="button" class="close-btn" id="guide-close" aria-label="Chiudi la guida">✕</button></div>';
+        html += '<div class="sheet-body">';
+        html += '<div class="popup-diagram">' + diagramma(p, true) + "</div>";
+        html += '<p class="caption">Schema didattico generato per questo punto: le candele mostrano il movimento concreto e le bande sopra la sua sequenza (prima / durante / dopo). Non è un caso reale né un grafico preso online: serve a capire la forma del movimento.</p>';
+        if (g) {
+          html += "<h4>In parole semplici</h4><p class=\"strong\">" + esc(g.semplice) + "</p>";
+          html += "<h4>Perché questo movimento si forma</h4><p>" + esc(g.perche) + "</p>";
+          html += "<h4>In quale contesto si valuta</h4><p>" + esc(g.contesto) + "</p>";
+          html += "<h4>Cosa guardare, passo passo</h4><ol>" + g.comeValuto.map(function (passo, i) {
+            return '<li><span class="n mono">' + (i + 1) + ".</span><span>" + esc(passo) + "</span></li>";
+          }).join("") + "</ol>";
+          html += "<h4>Errore comune: quando NON è questo</h4><p>" + esc(g.nonE) + "</p>";
+          html += "<h4>Cosa lo smentisce</h4><p>" + esc(p.smentita) + "</p>";
+          html += '<h4>Esempio concreto (didattico)</h4><p class="esempio">' + esc(g.esempio) + "</p>";
+        }
+        html += "<h4>Le basi che mi fanno pensare così</h4>" + basiHtml(p);
+        html += "<h4>Dati prelevati e soglie usate</h4>" + datiHtml(p.id);
+        html += "<h4>Evidenza finora</h4><p>" + esc(p.evidenza) + "</p>";
+        html += "</div>";
+        html += '<div class="sheet-foot"><button type="button" class="primary" id="guide-done">Ho capito, torna al voto</button></div>';
+        html += "</div></div>";
+        document.getElementById("popup-root").innerHTML = html;
+        document.body.style.overflow = "hidden";
+        document.getElementById("guide-close").focus();
+        document.getElementById("overlay").addEventListener("click", function (e) {
+          if (e.target === e.currentTarget) closeGuide();
+        });
+        document.getElementById("guide-close").addEventListener("click", closeGuide);
+        document.getElementById("guide-done").addEventListener("click", closeGuide);
+      }
+      function closeGuide() {
+        document.getElementById("popup-root").innerHTML = "";
+        document.body.style.overflow = "";
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && document.getElementById("overlay")) closeGuide();
+      });
+
+      function render() {
+        renderProgress();
+        document.getElementById("point-view").hidden = showSummary;
+        document.getElementById("summary-view").hidden = !showSummary;
+        if (showSummary) renderSummary();
+        else renderPoint();
+      }
+
+      loadDraft();
+      render();
+    </script>
+  </body>
+</html>
